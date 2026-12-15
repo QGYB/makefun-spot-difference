@@ -59,17 +59,17 @@ function hud(p,s) {
   type(c,'Almost Alike',91,75,39,{family:serif,weight:700});
   const stop=s.order.indexOf(s.level);
   type(c,`Scene ${stop+1} / ${LEVELS.length}`,53,109,16,{color:level.accent});
-  type(c,MODES[s.mode].name,180,109,16,{color:gold});
+  type(c,MODES[s.mode].name,194,109,16,{color:gold});
   type(c,level.name,53,145,27,{family:serif,weight:700});
-  for(let i=0;i<LEVELS.length;i++) p.rect(54+i*23,160,17,4,i===stop?gold:i<stop?'#8d9f72':'#566556',null,2);
+  for(let i=0;i<LEVELS.length;i++) p.rect(54+i*15,160,11,4,i===stop?gold:i<stop?'#8d9f72':'#566556',null,2);
 
   p.rect(387,46,504,124,'#18241e',edge,12);
   const found=s.found.size;
   spaced(c,'DIFFERENCES',412,72,soft);
   type(c,`${found} of ${total} found`,412,119,34,{family:serif,weight:700});
-  p.path([[695,75],[695,132]],null,edge);
-  type(c,`${total-found}`,708,122,52,{color:lime,weight:750});
-  type(c,'remain',757,117,24,{color:lime,weight:650});
+  p.path([[667,75],[667,132]],null,edge);
+  type(c,`${total-found}`,753,122,50,{color:lime,weight:750,align:'right'});
+  type(c,'remain',764,117,24,{color:lime,weight:650});
   for(let i=0;i<total;i++) {
     const w=454/total;
     p.rect(412+i*w,144,w-5,5,i<found?lime:'#3d5041',null,2);
@@ -85,6 +85,7 @@ function hud(p,s) {
   p.rect(920,78,308*s.time/timeLimit(s.level,s.mode),9,timerColor,null,5);
   c.restore();
   spaced(c,'SCORE',920,115,soft);
+  if(MODES[s.mode].limit) type(c,`${s.misses} / 3 strikes`,920,170,16,{color:gold});
   type(c,s.points.toLocaleString('en-US'),920,145,26,{weight:750});
   p.curve([1088,145],[[1073,146,1070,131,1082,123],[1083,134,1090,125,1089,116],[1103,129,1105,143,1088,145]],gold,'#be8053');
   type(c,`${s.streak}× streak`,1108,143,17,{color:gold,weight:700});
@@ -180,41 +181,43 @@ function footer(p,s) {
 
 function title(p,s) {
   const c=p.c;
-  star(p,359,85,12,gold); star(p,921,85,12,gold);
-  center(c,'Almost Alike',640,105,68,{family:serif,weight:700});
+  star(p,415,66,12,gold); star(p,865,66,12,gold);
+  center(c,'Almost Alike',640,83,54,{family:serif,weight:700});
   const count=differences.reduce((sum,items)=>sum+items.length,0);
-  center(c,`${LEVELS.length} scenes  ·  ${count} differences  ·  ${MODES.length} modes`,640,142,22,{color:gold});
+  center(c,`${LEVELS.length} scenes  ·  ${count} differences  ·  ${MODES.length} modes`,640,113,21,{color:gold});
   MODES.forEach((mode,i)=>{
     const [x,y,w,h]=modeButton(i), selected=i===s.mode;
     p.rect(x,y,w,h,selected?gold:'#263831',selected?ivory:'#667b63',8);
-    type(c,mode.name,x+14,y+28,21,{family:serif,weight:700,color:selected?dark:ivory});
+    type(c,mode.name,x+12,y+26,20,{family:serif,weight:700,color:selected?dark:ivory});
     type(c,mode.key,x+w-15,y+26,16,{color:selected?dark:gold,align:'right'});
-    type(c,mode.blurb,x+14,y+51,13,{color:selected?'#453529':soft});
+    type(c,mode.blurb,x+12,y+49,13,{color:selected?'#453529':soft});
   });
-  type(c,'Choose a scene',52,273,24,{family:serif,weight:700});
-  type(c,s.day?`UTC route • ${s.day}  |  Keys 1–9, 0`:'Keys 1–9, 0  |  Enter starts the first scene',1228,271,15,{color:soft,align:'right'});
+  type(c,'Choose a scene',52,225,24,{family:serif,weight:700});
+  type(c,(s.day?`UTC route • ${s.day}   |   `:'')+'Click a scene or use arrows + Enter',1228,224,15,{color:soft,align:'right'});
   s.order.forEach((index,i)=>{
     const level=LEVELS[index];
     const [x,y,w,h]=levelButton(i);
-    p.rect(x,y,w,h,'#23332a',level.accent,8);
+    const focus=i===s.cursor;
+    if(focus) p.rect(x-3,y-3,w+6,h+6,lime,lime,10);
+    p.rect(x,y,w,h,focus?'#354932':'#23332a',focus?lime:level.accent,8);
     c.save();
-    c.beginPath(); c.roundRect(x+5,y+5,w-10,143,5); c.clip();
-    c.translate(x+5,y-3); c.scale((w-10)/PICTURE.width,(w-10)/PICTURE.width);
+    c.beginPath(); c.roundRect(x+5,y+5,w-10,61,5); c.clip();
+    c.translate(x+5,y-45); c.scale((w-10)/PICTURE.width,(w-10)/PICTURE.width);
     c.drawImage(scene(index,0),0,0);
     c.restore();
     p.rect(x+13,y+13,28,28,'#1e2c23',level.accent,5);
-    center(c,String((i+1)%10),x+27,y+33,16,{color:ivory});
-    type(c,level.name,x+11,y+172,16,{family:serif,weight:700});
-    type(c,`${differences[index].length} finds · ${timeLimit(index,s.mode)}s`,x+11,y+194,14,{color:soft});
+    center(c,String(i+1),x+27,y+33,16,{color:ivory});
+    type(c,level.name,x+11,y+88,17,{family:serif,weight:700});
+    type(c,`${differences[index].length} finds · ${timeLimit(index,s.mode)}s`,x+11,y+109,14,{color:soft});
     const best=s.bestStars.get(`${s.mode}:${index}`)??0;
-    for(let j=0;j<3;j++) star(p,x+w-45+j*14,y+189,5,j<best?gold:'#58685a',5);
+    for(let j=0;j<3;j++) star(p,x+w-49+j*16,y+104,7,j<best?gold:'#58685a',5);
   });
 }
 
 function overlay(p,s) {
   const c=p.c;
   const labels={
-    over:['Time ran out',`${s.found.size} found  ·  ${s.points.toLocaleString('en-US')} points`,'Try again [R]'],
+    over:[s.misses===MODES[s.mode].limit?'Three strikes':'Time ran out',`${s.found.size} found  ·  ${s.points.toLocaleString('en-US')} points`,'Try again [R]'],
     pause:['Paused','Your clock is stopped.','Resume [P]'],
   };
   const [heading,detail,action]=labels[s.phase];

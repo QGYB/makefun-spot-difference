@@ -16,7 +16,7 @@ export function dailyRoute(date) {
 }
 
 const normalOrder=LEVELS.map((_,index)=>index);
-export const game = { phase:'title', mode:0, order:normalOrder, day:null,
+export const game = { phase:'title', mode:0, order:normalOrder, day:null, cursor:0,
   level:0, time:0, points:0, streak:0, hints:3,bestStars:new Map(),
   found:new Map(), hint:null, wrong:null, bonus:0, misses:0, bestStreak:0, clearedAt:0, now:0, muted:false,
   reticle:{ x:290,y:225,panel:0,visible:false }, staged:false, message:'' };
@@ -26,8 +26,8 @@ export function announce(message) { game.message=message; }
 export function selectMode(mode,date=new Date()) {
   if(game.phase!=='title'||!MODES[mode]) return;
   const {order,day}=mode===3?dailyRoute(date):{order:normalOrder,day:null};
-  Object.assign(game,{mode,order,day});
-  announce(`${MODES[mode].name}. Choose a scene with 1 through 9 or 0.`);
+  Object.assign(game,{mode,order,day,cursor:0});
+  announce(`${MODES[mode].name}. Use arrows and Enter to choose a scene.`);
   sound('click');
 }
 
@@ -42,7 +42,7 @@ export function start(level, carry=0) {
 export function home() {
   game.phase='title'; game.reticle.visible=false;
   if(game.mode===3) selectMode(3);
-  else announce('Choose a scene. Press 1 through 9 or 0.');
+  else announce('Choose a scene with arrows and Enter.');
   sound('click');
 }
 
@@ -97,7 +97,12 @@ export function mark(x,y,panel) {
     game.points-=missPoints; game.time-=missTime; game.streak=0; game.misses++;
     game.wrong={x,y,panel,at:game.now};
     announce(`Miss. ${missTime} seconds and ${missPoints} points lost.`);
-    sound('wrong'); endIfExpired(); return;
+    sound('wrong'); endIfExpired();
+    if(game.misses===MODES[game.mode].limit) {
+      game.phase='over';
+      announce('Three strikes. Press R to retry.');
+    }
+    return;
   }
   if (game.hint?.index===match.index) game.hint=null;
   game.streak++;

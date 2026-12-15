@@ -13,12 +13,23 @@ export const LEVELS = [
   { name: 'Coral Aquarium', time: 150, accent: '#8ddfd2' },
   { name: 'Wizard Apothecary', time: 150, accent: '#deaddd' },
   { name: 'Alpine Bakery', time: 150, accent: '#f3c099' },
+  { name: 'Neon Arcade', time: 160, accent: '#72e8db' },
+  { name: 'Desert Caravan', time: 160, accent: '#f4b273' },
+  { name: 'Pirate Cove', time: 160, accent: '#86dfcf' },
+  { name: 'Snowy Village Square', time: 160, accent: '#bed6ff' },
+  { name: 'Jungle Temple Ruins', time: 160, accent: '#b3d986' },
+  { name: 'Vintage Train Station', time: 160, accent: '#f5be88' },
+  { name: 'Rooftop Garden Party', time: 160, accent: '#fbaad2' },
+  { name: 'Deep-Sea Diving Bell', time: 160, accent: '#7bd2ed' },
+  { name: 'Candy Workshop', time: 160, accent: '#ffa3bc' },
+  { name: 'Medieval Castle Hall', time: 160, accent: '#efbf6f' },
 ];
 export const MODES = [
   {name:'Classic Hunt',key:'C',blurb:'Full clock · 3 hints',clock:1,hints:3,multiplier:1,missTime:3,missPoints:25},
-  {name:'Timed Blitz',key:'B',blurb:'Half clock · 1 hint · 2× rewards',clock:.5,hints:1,multiplier:2,missTime:3,missPoints:25},
-  {name:'No-Hint Expert',key:'E',blurb:'0 hints · 1.5× rewards · −6s misses',clock:1,hints:0,multiplier:1.5,missTime:6,missPoints:50},
+  {name:'Timed Blitz',key:'B',blurb:'Half time · 1 hint · 2×',clock:.5,hints:1,multiplier:2,missTime:3,missPoints:25},
+  {name:'No-Hint Expert',key:'E',blurb:'1.5× points · −6s per miss',clock:1,hints:0,multiplier:1.5,missTime:6,missPoints:50},
   {name:'Daily Hunt',key:'D',blurb:'UTC daily order · 2 hints',clock:1,hints:2,multiplier:1,missTime:3,missPoints:25},
+  {name:'Three Strikes',key:'T',blurb:'3 misses end play · 1 hint',clock:1,hints:1,multiplier:2,missTime:3,missPoints:25,limit:3},
 ];
 export const timeLimit=(level,mode)=>Math.ceil(LEVELS[level].time*MODES[mode].clock);
 export const CONTROLS = {
@@ -30,5 +41,5 @@ export const CONTROLS = {
   clearPrimary: [850, 715, 198, 43],
   clearHome: [1060, 715, 170, 43],
 };
-export const modeButton = index => [52+index*297,169,285,68];
-export const levelButton = index => [52+(index%5)*238,290+Math.floor(index/5)*226,224,211];
+export const modeButton = index => [52+index*238,130,224,62];
+export const levelButton = index => [52+(index%5)*238,240+Math.floor(index/5)*132,224,121];

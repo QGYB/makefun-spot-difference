@@ -4,9 +4,9 @@ import { differences } from './levels.js';
 
 export function stageShot(name) {
   const shots={
-    cover:{level:7,mode:0,time:112,finds:[0,2,4,7,10]},
-    observatory:{level:6,mode:1,time:49,finds:[1,3,5,6,9]},
-    complete:{level:3,mode:2,time:79,finds:[0,1,2,3,4,5,6,7]},
+    cover:{level:10,mode:0,time:117,finds:[0,5,7,10,3]},
+    cove:{level:12,mode:1,time:54,finds:[0,2,8,9,5]},
+    complete:{level:15,mode:2,time:92,finds:differences[15].map((_,i)=>i)},
   };
   if(name==='title') { game.staged=true; return; }
   if(!Object.hasOwn(shots,name)) return;
