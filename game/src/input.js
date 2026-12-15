@@ -1,5 +1,5 @@
 // Maps pointer and keyboard actions into logical canvas coordinates.
-import { CONTROLS, HEIGHT, LEVELS, MODES, PICTURE, WIDTH, levelButton, modeButton } from './config.js';
+import { CONTROLS, HEIGHT, LEVELS, MAP_COLUMNS, MODES, PICTURE, WIDTH, levelButton, modeButton } from './config.js';
 import { unlockAudio } from './audio.js';
 import { game, hint, home, mark, mute, next, pause, restart, selectMode, start } from './state.js';
 
@@ -72,7 +72,7 @@ export function bindInput(canvas) {
       const mode=MODES.findIndex(item=>item.key.toLowerCase()===key);
       if(mode>=0) selectMode(mode);
       else if(key.startsWith('Arrow')) {
-        const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[key];
+        const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-MAP_COLUMNS,ArrowDown:MAP_COLUMNS}[key];
         game.cursor=(game.cursor+delta+game.order.length)%game.order.length;
         game.message=LEVELS[game.order[game.cursor]].name;
       } else if(key==='Enter'||key===' ') start(game.order[game.cursor]);

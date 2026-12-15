@@ -1,4 +1,5 @@
-// Paints the original scenes and routes all ten illustrated pairs.
+// Paints the original scenes and routes all thirty illustrated pairs.
+import { atlas, paintAtlas } from './atlas.js';
 import { pen, colors, star, plant, jar, book, shelf, boards, lantern, tile, fruit, grain, lightPool, steam } from './scene-art.js';
 import { collections, paintCollection, collectionDifferences } from './collections.js';
 import { expeditions, paintExpedition } from './expedition.js';
@@ -467,6 +468,7 @@ export const differences = [
   [difference(48,79,'color'),difference(154,184,'detail'),difference(518,102,'missing'),difference(466,205,'resized'),difference(85,338,'color'),difference(274,303,'moved',43),difference(506,335,'missing'),difference(260,408,'detail'),difference(451,412,'extra')],
   ...collections.map(collectionDifferences),
   ...expeditions.map(scene=>scene.spots),
+  ...atlas.map(scene=>scene.spots),
 ].map((items,level)=>items.map((item,index)=>({...item,id:`${level+1}-${index+1}`})));
 
 export function paintScene(context, level, twin) {
@@ -475,7 +477,11 @@ export function paintScene(context, level, twin) {
   const p=pen(context), changed=index => twin && index>=0;
   if(level<scenes.length) scenes[level](p,changed);
   else if(level<scenes.length+collections.length) paintCollection(p,collections[level-scenes.length],changed);
-  else paintExpedition(p,expeditions[level-scenes.length-collections.length],changed);
+  else {
+    const index=level-scenes.length-collections.length;
+    if(index<expeditions.length) paintExpedition(p,expeditions[index],changed);
+    else paintAtlas(p,atlas[index-expeditions.length],changed);
+  }
 }
 
 export function paintSceneLife(p,level,phase) {

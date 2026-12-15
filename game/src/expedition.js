@@ -5,7 +5,7 @@ const ink='#302539', cream='#ffefbf', red='#ee5950', mint='#6af1cf', gold='#ffbe
 const blue='#52bfff',pink='#ff58a6',green='#58b858';
 
 // Local coordinates keep both variants inside the same clickable circle.
-function drawProp(p,{x,y,art,kind,color},changed) {
+export function drawProp(p,{x,y,art,kind,color},changed) {
   if((kind==='missing'&&changed)||(kind==='extra'&&!changed)) return;
   const fill=changed&&kind==='color'?(color===red||color===pink?mint:red):color;
   const detail=kind==='detail'&&changed;
@@ -13,7 +13,8 @@ function drawProp(p,{x,y,art,kind,color},changed) {
   p.c.save();
   p.c.translate(x+(kind==='moved'?(changed?11:-11):0),y);
   p.c.scale(scale,scale);
-  switch(art) {
+  if(typeof art==='function') art(p,fill,detail);
+  else switch(art) {
     case 'alien':
       for(const [j,row] of ['010000010','001111100','011111110','110101011','111111111','101111101','100101001','011000110'].entries())
         for(let i=0;i<9;i++) if(row[i]==='1') p.rect(i*4.6-20.7,j*4.6-18,4.7,4.7,fill,null);
