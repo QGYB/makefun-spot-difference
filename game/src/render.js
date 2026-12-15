@@ -1,7 +1,8 @@
 // Composes the illustrated boards, HUD, feedback and menus on the canvas.
 import { CONTROLS, HEIGHT, LEVELS, PICTURE, WIDTH, levelButton } from './config.js';
-import { differences, paintScene } from './levels.js';
+import { differences, paintScene, paintSceneLife } from './levels.js';
 import { pen, star } from './scene-art.js';
+import { clearStats } from './state.js';
 
 const ivory='#fff1d2', soft='#b9c5ad', gold='#f2c178', lime='#dfff9a';
 const dark='#1c2722', edge='#465449';
@@ -88,8 +89,9 @@ function hud(p,s) {
   p.path([[50,185],[1230,185]],null,'#637258');
 }
 
-function ring(p,d,age,phase) {
-  const radius=Math.min(33,d.radius-6)+Math.sin(phase*3+d.x)*1.7;
+function ring(p,d,age,phase,points) {
+  const pop=age<.16?.58+.54*Math.sin(age/.16*Math.PI/2):1+.12*Math.max(0,1-(age-.16)/.14);
+  const radius=(Math.min(33,d.radius-6)+Math.sin(phase*3+d.x)*1.7)*pop;
   p.oval(d.x,d.y,radius+2,radius+2,'#20362426','#28372b');
   const c=p.c;
   c.save(); c.shadowColor='#dfff9a'; c.shadowBlur=10;
@@ -98,19 +100,22 @@ function ring(p,d,age,phase) {
   const bx=d.x+radius*.73,by=d.y-radius*.73;
   p.oval(bx,by,10,10,lime,'#36482e');
   p.path([[bx-4,by],[bx-1,by+3],[bx+5,by-4]],null,'#2e452a',2.1);
-  if(age>=.7) return;
-  c.save(); c.globalAlpha=Math.max(0,1-age/.7);
+  if(age>=.85) return;
+  c.save(); c.globalAlpha=Math.max(0,1-age/.85);
   for(let i=0;i<8;i++) {
     const a=i*Math.PI/4+.18;
     const travel=radius+12+age*42;
     star(p,d.x+Math.cos(a)*travel,d.y+Math.sin(a)*travel,i%2?4:6,lime);
   }
+  const labelY=Math.max(21,d.y-radius-7-age*16);
+  p.rect(d.x-27,labelY-16,54,22,'#25362a','#afc880',8);
+  center(c,`+${points}`,d.x,labelY,14,{color:lime,weight:800});
   c.restore();
 }
 
 function feedback(p,s,panel) {
   const items=differences[s.level];
-  for(const [i,time] of s.found) ring(p,items[i],s.now-time,s.now);
+  for(const [i,{at,points}] of s.found) ring(p,items[i],s.now-at,s.now,points);
   if(panel===0 && s.hint && s.now-s.hint.at<1.6) {
     const elapsed=s.now-s.hint.at,d=items[s.hint.index];
     const radius=53+Math.sin(elapsed*8)*6;
@@ -122,6 +127,8 @@ function feedback(p,s,panel) {
   if(s.wrong?.panel===panel && s.now-s.wrong.at<.48) {
     const {x,y,at}=s.wrong;
     p.c.save(); p.c.globalAlpha=1-(s.now-at)/.48;
+    const ripple=22+(s.now-at)*56;
+    p.oval(x,y,ripple,ripple,null,'#ffb29b');
     p.oval(x,y,19,19,'#65352a','#ffac92');
     p.path([[x-7,y-7],[x+7,y+7]],null,'#ffd1ba',3);
     p.path([[x+7,y-7],[x-7,y+7]],null,'#ffd1ba',3);
@@ -145,6 +152,7 @@ function picture(p,s,panel,preview=false) {
   p.rect(-2,-2,w+4,h+4,'#b28a61','#c7a477',10);
   c.save(); c.beginPath(); c.roundRect(0,0,w,h,8); c.clip();
   c.drawImage(scene(s.level,panel),0,0);
+  paintSceneLife(p,s.level,s.now);
   if(!preview) feedback(p,s,panel);
   c.restore();
   c.restore();
@@ -206,9 +214,27 @@ function overlay(p,s) {
 
 function completion(p,s) {
   const victory=s.phase==='victory';
-  star(p,63,736,12,gold);
-  type(p.c,victory?'All scenes solved':'Scene complete',87,746,34,{family:serif,weight:700});
-  type(p.c,`+${s.bonus} time bonus  ·  ${s.points.toLocaleString('en-US')} ${victory?'final score':'total'}`,405,742,19,{color:gold});
+  const {stars,accuracy,time}=clearStats(s);
+  p.rect(49,703,782,62,'#1b291f','#647556',8);
+  type(p.c,victory?'All scenes solved':'Scene complete',64,732,23,{family:serif,weight:700});
+  type(p.c,`+${s.bonus} time bonus · ${s.points.toLocaleString('en-US')} total`,65,752,13,{color:gold});
+  for(let i=0;i<3;i++) star(p,321+i*25,730,11,i<stars?gold:'#536252',5);
+  const elapsed=s.now-s.clearedAt;
+  if(elapsed<1.05) {
+    p.c.save(); p.c.globalAlpha=1-elapsed/1.05;
+    for(let i=0;i<12;i++) {
+      const angle=i*Math.PI/6, travel=26+elapsed*(31+i%3*4);
+      star(p,346+Math.cos(angle)*travel,732+Math.sin(angle)*travel*.46,2+i%3,i%2?gold:lime,4);
+    }
+    p.c.restore();
+  }
+  const stats=[['ACCURACY',`${accuracy}%`],['BEST STREAK',`${s.bestStreak}×`],['TIME LEFT',`${time}s`]];
+  stats.forEach(([label,value],i)=>{
+    const x=426+i*133;
+    p.path([[x-15,713],[x-15,754]],null,edge);
+    spaced(p.c,label,x,723,soft);
+    type(p.c,value,x,750,23,{weight:750});
+  });
   button(p,CONTROLS.clearPrimary,victory?'Play again [Enter]':'Next scene [Enter]',true);
   button(p,CONTROLS.clearHome,'Scene select [Esc]');
 }

@@ -9,14 +9,15 @@ export function stageShot(name) {
   game.staged=true;
   game.now=8.43;
   if (name==='title') { game.phase='title'; return; }
-  const found=name==='cover'?[0,3,6]:name==='market'?[1,3]:differences[level].map((_,i)=>i);
-  for(const index of found) game.found.set(index,index===found.at(-1)?8.13:6);
-  game.streak=found.length;
+  const found=name==='cover'?[0,3,4,6]:name==='market'?[1,2,3]:differences[level].map((_,i)=>i);
+  found.forEach((index,i)=>game.found.set(index,{at:index===found.at(-1)&&name!=='complete'?8.13:6,points:100+Math.min(i,5)*20}));
+  game.streak=game.bestStreak=found.length;
   game.hints=name==='cover'?2:3;
-  game.points=name==='cover'?1410:name==='market'?220:2990;
-  game.time=name==='cover'?68:name==='market'?79:54;
+  game.points=name==='cover'?1410:name==='market'?360:2990;
+  game.time=name==='cover'?68:name==='market'?79:62;
   if (name==='complete') {
-    game.bonus=270;
+    game.bonus=Math.ceil(game.time)*5;
+    game.clearedAt=8.13;
     game.phase='clear';
   }
 }

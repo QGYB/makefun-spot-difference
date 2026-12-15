@@ -52,7 +52,9 @@ export function plant(p, x, y, scale = 1, pot = '#bf6b52', bloom = '#eed083') {
   p.oval(0, 4, 24, 5, '#392a2b44', null);
   for (const [dx, dy] of [[-17,-28],[15,-37],[-6,-48],[23,-19],[2,-20]]) {
     p.path([[0,-7],[dx,dy]], null, '#405043', 2);
+    p.curve([dx*.45,dy*.58],[[dx*.55-12,dy*.55-8,dx*.55-8,dy*.55-13,dx*.45,dy*.58]],'#91a16f','#53674e',1);
     p.oval(dx, dy, 8, 4, dy < -25 ? bloom : '#758b62');
+    p.oval(dx-2,dy-1,2,1,'#fff0b6aa',null);
   }
   p.path([[-17,-15],[17,-15],[12,3],[-12,3]], pot);
   p.rect(-19,-17,38,6,pot,undefined,2);
@@ -74,7 +76,10 @@ export function book(p, x, base, w, h, fill, bands = 2) {
   p.rect(x,base-h,w,h,fill,undefined,2);
   p.path([[x+3,base-h+5],[x+3,base-4]],null,'#f4bc896a');
   for (let i = 0; i < bands; i++) p.rect(x+3,base-h+9+i*5,w-6,2,'#eac481',null);
-  p.rect(x+w*.28,base-12,w*.44,3,'#3e2c2b7a',null,1);
+  p.path([[x+4,base-5],[x+w-3,base-5]],null,'#f0c885',1);
+  p.c.save(); p.c.translate(x+w*.59,base-8); p.c.rotate(-Math.PI/2);
+  p.type(['LUNA','ATLAS','TALES','INK'][(x+base)%4],7,2,4.5,'#fff0b6');
+  p.c.restore();
 }
 
 export function shelf(p, y, x = 0, w = 580) {
@@ -91,6 +96,30 @@ export function boards(p, y, bottom, light = '#bc8465', dark = '#80584f') {
     const xx = 45 + (i*107)%470;
     p.path([[xx,yy],[xx-12,yy+(2*i+1)*(bottom-y)/44]],null,'#543b3b88');
   }
+  grain(p,0,y,580,bottom-y,125);
+}
+
+export function grain(p,x,y,w,h,count) {
+  for(let i=0;i<count;i++) {
+    const gx=x+(i*83+17)%(w-20), gy=y+3+(i*29+13)%(h-6);
+    const length=5+i*11%15;
+    p.curve([gx,gy],[[gx+length*.3,gy-1.8,gx+length*.7,gy+1.6,gx+length,gy]],null,i%3?'#482d342d':'#ffde9c54',.75);
+    if(i%17===0) p.oval(gx+7,gy,5,1.6,null,'#663e3d50');
+  }
+}
+
+export function lightPool(p,x,y,w,h,color) {
+  const c=p.c;
+  c.save(); c.translate(x,y); c.scale(w,h);
+  const fade=c.createRadialGradient(0,0,0,0,0,1);
+  fade.addColorStop(0,color); fade.addColorStop(1,'#00000000');
+  p.oval(0,0,1,1,fade,null);
+  c.restore();
+}
+
+export function steam(p,x,y,phase,ink='#fff0b7a0') {
+  const sway=Math.sin(phase*2)*2;
+  p.curve([x,y],[[x-7,y-6,x+9+sway,y-11,x+1+sway,y-17],[x-5,y-22,x+4,y-25,x+5,y-28]],null,ink,1.45);
 }
 
 export function lantern(p, x, y, scale, glass = '#f5bd6a', bars = 2) {
@@ -119,4 +148,5 @@ export function fruit(p, x, y, fill, radius = 7) {
   p.oval(x,y,radius,radius*.87,fill);
   p.oval(x-2,y-2,1.6,1.2,'#ffdf9d',null);
   p.path([[x,y-radius+2],[x+3,y-radius-3],[x+7,y-radius-2]],null,'#4e6c47');
+  p.curve([x+1,y-radius+1],[[x+2,y-radius-4,x+6,y-radius-4,x+8,y-radius-3],[x+6,y-radius,x+3,y-radius+1,x+1,y-radius+1]],'#80985a',null);
 }
