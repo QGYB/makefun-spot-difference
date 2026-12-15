@@ -1,21 +1,23 @@
 // Maps pointer and keyboard actions into logical canvas coordinates.
-import { CONTROLS, HEIGHT, LEVELS, PICTURE, WIDTH, levelButton } from './config.js';
+import { CONTROLS, HEIGHT, MODES, PICTURE, WIDTH, levelButton, modeButton } from './config.js';
 import { unlockAudio } from './audio.js';
-import { game, hint, home, mark, mute, next, pause, restart, start } from './state.js';
+import { game, hint, home, mark, mute, next, pause, restart, selectMode, start } from './state.js';
 
 const inside=(x,y,[left,top,w,h])=>x>=left&&x<=left+w&&y>=top&&y<=top+h;
 
 function primary() {
   if(game.phase==='clear') next();
   else if(game.phase==='pause') pause();
-  else if(game.phase==='victory') start(0);
+  else if(game.phase==='victory') start(game.order[0]);
   else if(game.phase==='over') restart();
 }
 
 function pointer(x,y) {
   if(game.phase==='title') {
-    const level=LEVELS.findIndex((_,i)=>inside(x,y,levelButton(i)));
-    if(level>=0) start(level);
+    const mode=MODES.findIndex((_,i)=>inside(x,y,modeButton(i)));
+    if(mode>=0) { selectMode(mode); return; }
+    const stop=game.order.findIndex((_,i)=>inside(x,y,levelButton(i)));
+    if(stop>=0) start(game.order[stop]);
     return;
   }
   if(game.phase==='clear'||game.phase==='victory') {
@@ -60,15 +62,17 @@ export function bindInput(canvas) {
   window.addEventListener('keydown',event=>{
     if(game.staged||event.ctrlKey||event.metaKey||event.altKey) return;
     const key=event.key.length===1?event.key.toLowerCase():event.key;
-    if (!/^(?:[1-5hrpmn ]|Enter|Escape|Tab|Arrow(?:Up|Down|Left|Right))$/.test(key)) return;
+    if (!/^(?:[0-9cbedhrpmn ]|Enter|Escape|Tab|Arrow(?:Up|Down|Left|Right))$/.test(key)) return;
     event.preventDefault();
     unlockAudio();
     if(event.repeat&&!key.startsWith('Arrow')) return;
     if(key==='m') { mute(); return; }
     if(key==='Escape') { home(); return; }
     if(game.phase==='title') {
-      if(/^[1-5]$/.test(key)) start(Number(key)-1);
-      else if(key==='Enter'||key===' ') start(0);
+      const mode=MODES.findIndex(item=>item.key.toLowerCase()===key);
+      if(mode>=0) selectMode(mode);
+      else if(/^[0-9]$/.test(key)) start(game.order[(Number(key)+9)%10]);
+      else if(key==='Enter'||key===' ') start(game.order[0]);
       return;
     }
     if(key==='r') restart();

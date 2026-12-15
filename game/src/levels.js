@@ -1,5 +1,6 @@
-// Paints five original scenes and declares the changed object in each pair.
+// Paints the original scenes and routes all ten illustrated pairs.
 import { pen, colors, star, plant, jar, book, shelf, boards, lantern, tile, fruit, grain, lightPool, steam } from './scene-art.js';
+import { collections, paintCollection, collectionDifferences } from './collections.js';
 
 const cream = '#f0ce9a';
 const gold = '#efbc70';
@@ -22,6 +23,7 @@ function arch(p,x,y,w,h,top,bottom) {
 function kitchen(p, changed) {
   p.rect(0,0,580,450,p.gradient(0,430,'#efbd91','#9b6251'),null);
   for (let y=0;y<330;y+=30) for(let x=0;x<580;x+=34) tile(p,x,y,34,30,['#e5ae85','#edbf97','#d8a480'][(x/34+y/15)%3]);
+  grain(p,0,0,580,235,180);
   arch(p,207,25,164,162,'#769489','#e5b17a');
   p.path([[210,145],[239,108],[264,132],[300,89],[367,145],[367,185],[210,185]],'#91a075');
   p.oval(324,78,17,17,gold,null);
@@ -85,6 +87,7 @@ function kitchen(p, changed) {
 
 function market(p,changed) {
   p.rect(0,0,580,450,p.gradient(0,450,'#f1c69e','#927053'),null);
+  grain(p,0,0,580,228,140);
   p.oval(487,57,28,28,'#fae4a9',null);
   for (let i=0;i<11;i++) {
     const x=i*55, y=98+(i*31)%61;
@@ -174,6 +177,10 @@ function harbor(p,changed) {
     p.oval(x,y,9+i%4*4,1.7,'#f8c49c88',null);
   }
   p.path([[0,183],[66,121],[106,142],[180,116],[228,148],[302,133],[375,171],[450,123],[580,166],[580,231],[0,231]],'#76717a');
+  for(let i=0;i<45;i++) {
+    const x=i*71%575, y=176+i*17%15;
+    p.path([[x-5,y+3],[x,y],[x+6,y+3]],null,'#e8b79655',1);
+  }
   p.rect(0,194,580,256,p.gradient(194,256,'#718c8b','#3b5960'),null);
   lightPool(p,372,251,81,77,'#ffbb826b');
   for(let i=0;i<83;i++) {
@@ -274,6 +281,7 @@ function library(p,changed) {
     p.rect(151+col*52-row%2*26,2+row*29,50,26,['#b984792d','#452e472b','#d2a08434'][(row*7+col)%3],'#533b5177',2);
   }
   p.rect(180,277,220,53,'#754e57','#ba8a74',3);
+  grain(p,166,3,250,277,146);
   for(let x=188;x<390;x+=39) p.rect(x,282,34,42,null,'#9e7065',2);
   boards(p,342,450,'#aa765f','#69494a');
   lightPool(p,211,376,95,52,'#ffd19365');
@@ -378,6 +386,7 @@ function robot(p,x,y,s,fill,eyes=2) {
 function workshop(p,changed) {
   p.rect(0,0,580,450,p.gradient(0,420,'#dab28e','#9c7368'),null);
   for(let y=20;y<315;y+=22) for(let x=14;x<580;x+=22) p.oval(x,y,1.65,1.65,'#8e6760',null);
+  grain(p,0,0,580,282,160);
   arch(p,225,34,130,155,'#718e8e','#edbb86');
   for(let i=0;i<7;i++) p.oval(239+i*15,111+i%2*16,8,4,'#f4d0a4',null);
   p.path([[226,175],[254,146],[271,159],[307,136],[354,172],[354,188],[226,188]],'#869082',null);
@@ -455,12 +464,15 @@ export const differences = [
   [difference(328,135,'color'),difference(476,95,'missing'),difference(88,238,'detail'),difference(254,251,'color'),difference(57,396,'resized'),difference(324,403,'moved',44),difference(498,415,'extra')],
   [difference(282,103,'detail'),difference(196,94,'detail'),difference(236,306,'moved',40),difference(139,250,'missing'),difference(291,336,'color',40),difference(505,245,'color'),difference(450,385,'detail'),difference(96,396,'extra')],
   [difference(48,79,'color'),difference(154,184,'detail'),difference(518,102,'missing'),difference(466,205,'resized'),difference(85,338,'color'),difference(274,303,'moved',43),difference(506,335,'missing'),difference(260,408,'detail'),difference(451,412,'extra')],
-];
+  ...collections.map(collectionDifferences),
+].map((items,level)=>items.map((item,index)=>({...item,id:`${level+1}-${index+1}`})));
 
 export function paintScene(context, level, twin) {
   context.lineJoin = 'round';
   context.lineCap = 'round';
-  scenes[level](pen(context), index => twin && index >= 0);
+  const p=pen(context), changed=index => twin && index>=0;
+  if(level<scenes.length) scenes[level](p,changed);
+  else paintCollection(p,collections[level-scenes.length],changed);
 }
 
 export function paintSceneLife(p,level,phase) {

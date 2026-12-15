@@ -1,5 +1,5 @@
 // Composes the illustrated boards, HUD, feedback and menus on the canvas.
-import { CONTROLS, HEIGHT, LEVELS, PICTURE, WIDTH, levelButton } from './config.js';
+import { CONTROLS, HEIGHT, LEVELS, MODES, PICTURE, WIDTH, levelButton, modeButton, timeLimit } from './config.js';
 import { differences, paintScene, paintSceneLife } from './levels.js';
 import { pen, star } from './scene-art.js';
 import { clearStats } from './state.js';
@@ -57,15 +57,17 @@ function hud(p,s) {
   star(p,63,62,13,gold);
   star(p,78,51,5,ivory);
   type(c,'Almost Alike',91,75,39,{family:serif,weight:700});
-  spaced(c,`SCENE 0${s.level+1} / 05`,53,113,level.accent);
-  type(c,level.name,53,145,28,{family:serif,weight:700});
-  for(let i=0;i<5;i++) p.rect(54+i*23,160,17,4,i===s.level?gold:i<s.level?'#8d9f72':'#566556',null,2);
+  const stop=s.order.indexOf(s.level);
+  type(c,`Scene ${stop+1} / ${LEVELS.length}`,53,109,16,{color:level.accent});
+  type(c,MODES[s.mode].name,180,109,16,{color:gold});
+  type(c,level.name,53,145,27,{family:serif,weight:700});
+  for(let i=0;i<LEVELS.length;i++) p.rect(54+i*23,160,17,4,i===stop?gold:i<stop?'#8d9f72':'#566556',null,2);
 
   p.rect(387,46,504,124,'#18241e',edge,12);
   const found=s.found.size;
   spaced(c,'DIFFERENCES',412,72,soft);
-  type(c,`${found} of ${total} found`,412,119,38,{family:serif,weight:700});
-  p.path([[681,75],[681,132]],null,edge);
+  type(c,`${found} of ${total} found`,412,119,34,{family:serif,weight:700});
+  p.path([[695,75],[695,132]],null,edge);
   type(c,`${total-found}`,708,122,52,{color:lime,weight:750});
   type(c,'remain',757,117,24,{color:lime,weight:650});
   for(let i=0;i<total;i++) {
@@ -80,12 +82,13 @@ function hud(p,s) {
   p.rect(920,78,308,9,'#14221b',null,5);
   c.save();
   c.globalAlpha=low?.7+.3*Math.sin(s.now*12):1;
-  p.rect(920,78,308*s.time/level.time,9,timerColor,null,5);
+  p.rect(920,78,308*s.time/timeLimit(s.level,s.mode),9,timerColor,null,5);
   c.restore();
   spaced(c,'SCORE',920,115,soft);
   type(c,s.points.toLocaleString('en-US'),920,145,26,{weight:750});
   p.curve([1088,145],[[1073,146,1070,131,1082,123],[1083,134,1090,125,1089,116],[1103,129,1105,143,1088,145]],gold,'#be8053');
   type(c,`${s.streak}× streak`,1108,143,17,{color:gold,weight:700});
+  type(c,MODES[s.mode].hints?`${s.hints} ${s.hints===1?'hint':'hints'} left`:'No hints',1228,170,16,{align:'right',color:soft});
   p.path([[50,185],[1230,185]],null,'#637258');
 }
 
@@ -143,7 +146,7 @@ function feedback(p,s,panel) {
   }
 }
 
-function picture(p,s,panel,preview=false) {
+function picture(p,s,panel) {
   const c=p.c,{x:xs,y,width:w,height:h}=PICTURE,x=xs[panel];
   const shake=s.wrong?.panel===panel && s.now-s.wrong.at<.28
     ? Math.sin((s.now-s.wrong.at)*89)*5*(1-(s.now-s.wrong.at)/.28):0;
@@ -153,13 +156,11 @@ function picture(p,s,panel,preview=false) {
   c.save(); c.beginPath(); c.roundRect(0,0,w,h,8); c.clip();
   c.drawImage(scene(s.level,panel),0,0);
   paintSceneLife(p,s.level,s.now);
-  if(!preview) feedback(p,s,panel);
+  feedback(p,s,panel);
   c.restore();
   c.restore();
-  if(!preview) {
-    spaced(c,panel?'B  /  TWIN':'A  /  ORIGINAL',x,219,ivory);
-    type(c,panel?'Compare with the original':'Mark differences in either picture',x+w,219,12,{align:'right',color:soft});
-  }
+  spaced(c,panel?'B  /  TWIN':'A  /  ORIGINAL',x,219,ivory);
+  type(c,panel?'Compare with the original':'Mark differences in either picture',x+w,219,12,{align:'right',color:soft});
 }
 
 function footer(p,s) {
@@ -172,26 +173,41 @@ function footer(p,s) {
   type(c,'Switch picture',488,734,14);
   type(c,'R',627,734,12,{color:gold,weight:800});
   type(c,'Restart',646,734,14);
-  button(p,CONTROLS.hint,`Hint [H] · ${s.hints}`,s.hints>0&&s.phase==='play');
+  button(p,CONTROLS.hint,MODES[s.mode].hints?`Hint [H] · ${s.hints}`:'No hints',s.hints>0&&s.phase==='play');
   button(p,CONTROLS.pause,'Pause [P]');
   button(p,CONTROLS.mute,s.muted?'Muted [M]':'Sound [M]');
 }
 
 function title(p,s) {
   const c=p.c;
-  picture(p,s,0,true); picture(p,s,1,true);
-  p.rect(46,232,1188,151,p.gradient(232,151,'#19251ff0','#19251f00'),null,8);
-  star(p,608,69,9,gold); star(p,640,62,15,gold); star(p,673,69,9,gold);
-  center(c,'Almost Alike',640,150,82,{family:serif,weight:700});
-  center(c,'Two pictures. A handful of differences. Race the clock to find them.',640,194,19,{color:soft});
-  center(c,`PREVIEW  /  ${LEVELS[s.level].name.toUpperCase()}`,640,270,14,{color:gold,weight:800});
-  LEVELS.forEach((level,i)=>{
+  star(p,359,85,12,gold); star(p,921,85,12,gold);
+  center(c,'Almost Alike',640,105,68,{family:serif,weight:700});
+  const count=differences.reduce((sum,items)=>sum+items.length,0);
+  center(c,`${LEVELS.length} scenes  ·  ${count} differences  ·  ${MODES.length} modes`,640,142,22,{color:gold});
+  MODES.forEach((mode,i)=>{
+    const [x,y,w,h]=modeButton(i), selected=i===s.mode;
+    p.rect(x,y,w,h,selected?gold:'#263831',selected?ivory:'#667b63',8);
+    type(c,mode.name,x+14,y+28,21,{family:serif,weight:700,color:selected?dark:ivory});
+    type(c,mode.key,x+w-15,y+26,16,{color:selected?dark:gold,align:'right'});
+    type(c,mode.blurb,x+14,y+51,13,{color:selected?'#453529':soft});
+  });
+  type(c,'Choose a scene',52,273,24,{family:serif,weight:700});
+  type(c,s.day?`UTC route • ${s.day}  |  Keys 1–9, 0`:'Keys 1–9, 0  |  Enter starts the first scene',1228,271,15,{color:soft,align:'right'});
+  s.order.forEach((index,i)=>{
+    const level=LEVELS[index];
     const [x,y,w,h]=levelButton(i);
-    p.rect(x,y,w,h,i===0?gold:'#304035',i===0?gold:edge,7);
-    const color=i===0?dark:ivory;
-    type(c,`${i+1}`,x+13,y+35,25,{family:serif,color});
-    type(c,level.name,x+44,y+23,15,{color,weight:750});
-    type(c,`${differences[i].length} changes · ${level.time}s`,x+44,y+43,12,{color:i===0?'#624733':soft});
+    p.rect(x,y,w,h,'#23332a',level.accent,8);
+    c.save();
+    c.beginPath(); c.roundRect(x+5,y+5,w-10,143,5); c.clip();
+    c.translate(x+5,y-3); c.scale((w-10)/PICTURE.width,(w-10)/PICTURE.width);
+    c.drawImage(scene(index,0),0,0);
+    c.restore();
+    p.rect(x+13,y+13,28,28,'#1e2c23',level.accent,5);
+    center(c,String((i+1)%10),x+27,y+33,16,{color:ivory});
+    type(c,level.name,x+11,y+172,16,{family:serif,weight:700});
+    type(c,`${differences[index].length} finds · ${timeLimit(index,s.mode)}s`,x+11,y+194,14,{color:soft});
+    const best=s.bestStars.get(`${s.mode}:${index}`)??0;
+    for(let j=0;j<3;j++) star(p,x+w-45+j*14,y+189,5,j<best?gold:'#58685a',5);
   });
 }
 
@@ -216,7 +232,7 @@ function completion(p,s) {
   const victory=s.phase==='victory';
   const {stars,accuracy,time}=clearStats(s);
   p.rect(49,703,782,62,'#1b291f','#647556',8);
-  type(p.c,victory?'All scenes solved':'Scene complete',64,732,23,{family:serif,weight:700});
+  type(p.c,victory?'Route finished':'Scene complete',64,732,23,{family:serif,weight:700});
   type(p.c,`+${s.bonus} time bonus · ${s.points.toLocaleString('en-US')} total`,65,752,13,{color:gold});
   for(let i=0;i<3;i++) star(p,321+i*25,730,11,i<stars?gold:'#536252',5);
   const elapsed=s.now-s.clearedAt;
