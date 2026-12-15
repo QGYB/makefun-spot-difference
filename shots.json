@@ -1,6 +1,6 @@
 [
   { "name": "1-cover.jpg", "query": "?shot=cover" },
-  { "name": "2-observatory.jpg", "query": "?shot=observatory" },
+  { "name": "2-cove.jpg", "query": "?shot=cove" },
   { "name": "3-complete.jpg", "query": "?shot=complete" },
   { "name": "4-title.jpg", "query": "?shot=title" }
 ]

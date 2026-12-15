@@ -4,7 +4,7 @@
 
 # Almost Alike
 
-Compare two original canvas illustrations of the same place. Look for 90 differences across ten scenes, from a saffron kitchen to a coral aquarium, and choose one of four ways to play.
+Compare two original canvas illustrations of the same place. Find 220 differences across 20 scenes in five modes, from a relaxed kitchen hunt to a race through a neon arcade.
 
 ## How to play
 
@@ -16,8 +16,9 @@ Choose a mode and any scene from the map. Mark the changed object in either pict
 | Timed Blitz | Half | 1 | 2× | 25 points and 3s | Standard |
 | No-Hint Expert | Full | 0 | 1.5× | 50 points and 6s | Standard |
 | Daily Hunt | Full | 2 | 1× | 25 points and 3s | Shuffled from the UTC date |
+| Three Strikes | Full | 1 | 2× | 25 points and 3s, third miss ends the attempt | Standard |
 
-Daily Hunt offers the same ten-scene order to everyone on the same UTC date. Enter starts at the first stop in the displayed route. After clearing a scene, advance to the next stop to carry your score forward.
+Daily Hunt offers the same 20-scene order to everyone on the same UTC date. Selecting a mode highlights its first stop. Start anywhere and advance after a clear to carry your score forward through the remaining stops. The clock, hints, streak and misses reset at each stop. Restart restores the score you brought into that scene.
 
 Each clear shows accuracy, best streak, time left, and one to three stars. Three stars require zero misses and at least 45% of the starting time. Two stars require at most two misses and at least 20% of the starting time. Every other clear earns one star.
 
@@ -29,10 +30,10 @@ Each clear shows accuracy, best streak, time left, and one to three stars. Three
 | Space | Mark at the reticle |
 | H | Reveal a region on the original for 1.6 seconds |
 | P / R / M | Pause or resume / restart the scene / toggle sound |
-| C / B / E / D | Choose Classic / Blitz / Expert / Daily on the map |
-| 1–9 / 0 | Choose a scene by its displayed map key |
+| C / B / E / D / T | Choose Classic / Blitz / Expert / Daily / Three Strikes on the map |
+| Arrows on the map | Move one stop left or right, or five stops up or down, wrapping around the route |
 | Enter or N | Advance after a clear, or activate the current overlay action |
-| Enter or Space on the map | Start the first scene in the selected route |
+| Enter or Space on the map | Start the highlighted scene |
 | Esc | Return to scene select |
 
 ## Run locally
@@ -53,11 +54,21 @@ Run `node serve.ts` with Node 22 or newer and open `http://127.0.0.1:8080`. Pass
 | Coral Aquarium | 11 | 150s | 75s | Coral specimens and fish in a lit reef tank |
 | Wizard Apothecary | 11 | 150s | 75s | Sealed potions beneath an illuminated sigil |
 | Alpine Bakery | 11 | 150s | 75s | Labeled breads and a window onto the snowy valley |
+| Neon Arcade | 13 | 160s | 80s | Pixel aliens, joysticks and glowing cabinets |
+| Desert Caravan | 13 | 160s | 80s | Three camels, domes and a woven rug |
+| Pirate Cove | 13 | 160s | 80s | A three-masted ship, palms and treasure chests |
+| Snowy Village Square | 13 | 160s | 80s | Festive lights, snowy roofs and decorated firs |
+| Jungle Temple Ruins | 13 | 160s | 80s | Terraced stonework, carved pillars and flowers |
+| Vintage Train Station | 13 | 160s | 80s | A steam train beneath a glass canopy |
+| Rooftop Garden Party | 13 | 160s | 80s | Balloons and a tiered cake above the skyline |
+| Deep-Sea Diving Bell | 13 | 160s | 80s | Brass portholes, bubbles and coral |
+| Candy Workshop | 13 | 160s | 80s | Sweet jars, a gumball machine and a conveyor |
+| Medieval Castle Hall | 13 | 160s | 80s | Stained glass, lanterns and a gilded throne |
 
 ## Source structure
 
 - `game/index.html` hosts the responsive canvas.
-- `config.js` defines the layout, scenes, and mode rules. `scene-art.js` draws reusable objects. `levels.js` paints the original five scenes and routes all ten picture pairs. `collections.js` paints the five new scenes and defines their changed props.
+- `config.js` defines the layout, scenes, and mode rules. `scene-art.js` draws reusable objects. `levels.js` paints the first five scenes and routes all 20 pairs. `collections.js` paints scenes 6–10. `expedition.js` draws scenes 11–20 and associates each changed prop with its hit region.
 - `state.js` manages the clock, score, and progression. `input.js` handles controls. `audio.js` synthesizes cues.
 - `render.js` draws the interface and feedback. `shots.js` stages the captures listed in `shots.json`. `main.js` ties the browser modules together.
 - `serve.ts` runs the local server. `main.ts` writes the entry payload and dossier.
@@ -66,6 +77,9 @@ Run `node serve.ts` with Node 22 or newer and open `http://127.0.0.1:8080`. Pass
 
 Finds pop into glowing check rings on both pictures, with a short sparkle and the points earned. The completion panel keeps both pictures visible while showing stars, accuracy, best streak, and time left.
 
-The Coral Aquarium and Night Observatory captures each show five finds on both panels, with the scene number, mode, and remaining differences visible above the pictures. The Lantern Library result shows all eight matches, three stars, 100% accuracy, an eight-find streak, and 79 seconds left. The map capture shows all ten scene cards and four modes in one view.
+The Neon Arcade and Pirate Cove captures each show five matched pairs. At Vintage Train Station, all 13 matches stay visible alongside three stars, 100% accuracy, a 13-find streak and 92 seconds left. The map fits every scene and mode in one view.
 
-The logic check found 90 unique, in-bounds hit regions. It registered every difference from both panels in all four modes, for 720 successful finds and 80 scene clears. An offline pixel comparison also isolated all 55 new visual changes and accounted for every changed pixel in the five new pairs. All four inspected JPEGs are 1280 × 800 and under 245 KiB. Local serving and Chrome startup were blocked in the verification environment, so the captures came from the game’s drawing code through an offline canvas adapter. Two local `main.ts` runs produced byte-identical output directories, including the dossiers.
+The logic check registered all 220 unique, in-bounds differences from each picture in each mode, totaling 2,200 finds and 200 clears. It also started all 100 scene and mode combinations by keyboard and by pointer, checked the third-miss cutoff and confirmed that two times on the same UTC date produced the same Daily Hunt order.
+
+Offline pixel comparisons found visible changes in all 130 new hit regions and none outside them. The local server and Chrome were blocked in the verification environment, so the four inspected 1280 × 800 JPEGs came from the game’s drawing commands through an offline canvas adapter. Each is under 245 KiB. Two independent builds produced byte-identical output, including the dossier.
+
