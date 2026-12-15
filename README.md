@@ -4,7 +4,7 @@
 
 # Almost Alike
 
-Compare two original canvas illustrations of the same place. Find 220 differences across 20 scenes in five modes, from a relaxed kitchen hunt to a race through a neon arcade.
+Find **360 differences across 30 illustrated scenes in five modes**. Compare a circus lion’s costume, follow the lanterns through a pagoda garden, or look for a changed passenger in a rocket window. Each picture is drawn in the browser with original canvas art.
 
 ## How to play
 
@@ -18,7 +18,7 @@ Choose a mode and any scene from the map. Mark the changed object in either pict
 | Daily Hunt | Full | 2 | 1× | 25 points and 3s | Shuffled from the UTC date |
 | Three Strikes | Full | 1 | 2× | 25 points and 3s, third miss ends the attempt | Standard |
 
-Daily Hunt offers the same 20-scene order to everyone on the same UTC date. Selecting a mode highlights its first stop. Start anywhere and advance after a clear to carry your score forward through the remaining stops. The clock, hints, streak and misses reset at each stop. Restart restores the score you brought into that scene.
+Daily Hunt offers the same 30-scene order to everyone on the same UTC date. Selecting a mode highlights its first stop. Start anywhere and advance after a clear to carry your score forward through the remaining stops. The clock, hints, streak and misses reset at each stop. Restart restores the score you brought into that scene.
 
 Each clear shows accuracy, best streak, time left, and one to three stars. Three stars require zero misses and at least 45% of the starting time. Two stars require at most two misses and at least 20% of the starting time. Every other clear earns one star.
 
@@ -31,7 +31,7 @@ Each clear shows accuracy, best streak, time left, and one to three stars. Three
 | H | Reveal a region on the original for 1.6 seconds |
 | P / R / M | Pause or resume / restart the scene / toggle sound |
 | C / B / E / D / T | Choose Classic / Blitz / Expert / Daily / Three Strikes on the map |
-| Arrows on the map | Move one stop left or right, or five stops up or down, wrapping around the route |
+| Arrows on the map | Left/right move one stop. Up/down move six stops (one row). Movement wraps around the 6 × 5 map. |
 | Enter or N | Advance after a clear, or activate the current overlay action |
 | Enter or Space on the map | Start the highlighted scene |
 | Esc | Return to scene select |
@@ -64,11 +64,22 @@ Run `node serve.ts` with Node 22 or newer and open `http://127.0.0.1:8080`. Pass
 | Deep-Sea Diving Bell | 13 | 160s | 80s | Brass portholes, bubbles and coral |
 | Candy Workshop | 13 | 160s | 80s | Sweet jars, a gumball machine and a conveyor |
 | Medieval Castle Hall | 13 | 160s | 80s | Stained glass, lanterns and a gilded throne |
+| Circus Big Top | 14 | 170s | 85s | A lion on a drum under striped canvas and strings of lights |
+| Kyoto Pagoda Garden | 14 | 170s | 85s | Cherry blossoms and an arched bridge over a koi pond |
+| Egyptian Tomb Chamber | 14 | 170s | 85s | A golden mask, scarabs and coins between carved columns |
+| Wild West Main Street | 14 | 170s | 85s | A covered wagon outside the saloon and general store |
+| Hot-Air Balloon Festival | 14 | 170s | 85s | Striped balloons over hillside houses and fair tents |
+| Mushroom Forest Village | 14 | 170s | 85s | Glowing cottage windows, butterflies and a stepping-stone path |
+| Spaceport Launch Pad | 14 | 170s | 85s | A rocket between gantries above a bank of monitors |
+| Venetian Canal Carnival | 14 | 170s | 85s | A masked gondola, lanterns and striped mooring posts |
+| Cinema Palace Lobby | 14 | 170s | 85s | A lit marquee, movie posters and a red carpet |
+| Autumn Cider Orchard | 14 | 170s | 85s | A red barn behind apple trees and crates of fruit |
 
 ## Source structure
 
 - `game/index.html` hosts the responsive canvas.
-- `config.js` defines the layout, scenes, and mode rules. `scene-art.js` draws reusable objects. `levels.js` paints the first five scenes and routes all 20 pairs. `collections.js` paints scenes 6–10. `expedition.js` draws scenes 11–20 and associates each changed prop with its hit region.
+- `config.js` defines the layout, scenes, and mode rules. `scene-art.js` draws reusable objects. `levels.js` paints the first five scenes and routes all 30 pairs.
+- `collections.js` paints scenes 6–10. `expedition.js` draws scenes 11–20 and handles prop changes. `atlas.js` adds scenes 21–30, their custom objects and their hit regions.
 - `state.js` manages the clock, score, and progression. `input.js` handles controls. `audio.js` synthesizes cues.
 - `render.js` draws the interface and feedback. `shots.js` stages the captures listed in `shots.json`. `main.js` ties the browser modules together.
 - `serve.ts` runs the local server. `main.ts` writes the entry payload and dossier.
@@ -77,9 +88,11 @@ Run `node serve.ts` with Node 22 or newer and open `http://127.0.0.1:8080`. Pass
 
 Finds pop into glowing check rings on both pictures, with a short sparkle and the points earned. The completion panel keeps both pictures visible while showing stars, accuracy, best streak, and time left.
 
-The Neon Arcade and Pirate Cove captures each show five matched pairs. At Vintage Train Station, all 13 matches stay visible alongside three stars, 100% accuracy, a 13-find streak and 92 seconds left. The map fits every scene and mode in one view.
+The map previews each scene and shows its target count, starting time and best stars for the selected mode. Switch to Blitz to see the shorter clocks before choosing a scene.
 
-The logic check registered all 220 unique, in-bounds differences from each picture in each mode, totaling 2,200 finds and 200 clears. It also started all 100 scene and mode combinations by keyboard and by pointer, checked the third-miss cutoff and confirmed that two times on the same UTC date produced the same Daily Hunt order.
+The Circus Big Top and Mushroom Forest Village captures each show five finds. Kyoto Pagoda Garden shows all 14 matches on both panels, three stars, 100% accuracy, a streak of 14 and 96 seconds left.
 
-Offline pixel comparisons found visible changes in all 130 new hit regions and none outside them. The local server and Chrome were blocked in the verification environment, so the four inspected 1280 × 800 JPEGs came from the game’s drawing commands through an offline canvas adapter. Each is under 245 KiB. Two independent builds produced byte-identical output, including the dossier.
+The Node checks registered all 360 unique, in-bounds targets from each picture in every mode, for 3,600 finds and 300 clears. Simulated keyboard and pointer input each started all 150 scene and mode combinations. The checks also covered the third-miss cutoff and confirmed that two times on the same UTC date produced the same 30-stop route.
+
+Offline pixel comparisons of scenes 21–30 found changes inside all 140 target circles and zero changed pixels outside them. Local server and Chrome startup restrictions required an offline Cairo adapter to render the game’s canvas commands. All four inspected JPEGs are 1280 × 800 and under 245 KiB. Two independent local builds produced byte-identical output, including the dossier.
 
